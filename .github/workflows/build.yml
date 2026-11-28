@@ -1,0 +1,28 @@
+name: Build Lean
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      LEAN_NUM_THREADS: '2'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Fetch the imported mathlib modules and their dependencies
+        shell: bash
+        run: |
+          mapfile -t modules < <(awk '$1 == "import" && $2 ~ /^Mathlib([.]|$)/ {print $2}' ./*.lean | sort -u)
+          lake exe cache get "${modules[@]}"
+      - name: Compile the project
+        run: lake build
+      - name: Verify the proofs in a fresh Lean kernel
+        run: lake env python3 verification/recheck_kernel.py

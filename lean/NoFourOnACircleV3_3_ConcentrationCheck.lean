@@ -1,0 +1,6 @@
+import NoFourOnACircleV3_3_ConcentrationTheorem
+#print axioms NoFourCircle.DeletionConcentration.eventually_actual_variance
+#print axioms NoFourCircle.DeletionConcentration.eventually_actual_overlap
+#print axioms NoFourCircle.DeletionConcentration.eventually_deletion_concentration
+#print axioms NoFourCircle.DeletionConcentration.actual_section_seven
+#check NoFourCircle.DeletionConcentration.actual_section_seven

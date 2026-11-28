@@ -1,0 +1,5 @@
+import NoFourOnACircleV3_2_RecordNormalization
+
+namespace NoFourCircle.ThirdLayer.HostMergedRootLines
+export MergedRootLines (recordMarks mark_scale)
+end NoFourCircle.ThirdLayer.HostMergedRootLines

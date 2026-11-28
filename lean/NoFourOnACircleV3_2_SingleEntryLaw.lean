@@ -1,0 +1,60 @@
+import NoFourOnACircleV3_2_SingleTableReferences
+import NoFourOnACircleV3_2_SinglePhysicalGate
+import NoFourOnACircleV3_2_SingleMomentLaw
+import NoFourOnACircleV3_2_PaperRecordEncoding
+
+/-! # The original one-root fixed-order estimates for free and fully frozen line records -/
+namespace NoFourCircle.ThirdLayer.MergedRootLines
+open Filter FirstDirections FirstSource RootTestGeometry TwoAxisRoots PopulationTransfer AxisVacancy
+open PaperScale FrozenLine FrozenLine.Local TwoColourPopulation MomentVacancy RootTestVariance FixedOrder SquareReference SecondGraph LocalProbeLoss BandwidthImplementation
+noncomputable section
+attribute [local instance] Classical.propDecidable
+set_option maxHeartbeats 1100000
+
+theorem free_entry_law {c n} (E : Construction c n) (law : PatternLaw E) (window : MomentPaperWindow E)
+    (dim : 68+4*truncationOrder n≤R n) (p : Site) (pg : p∈grid n) (i : Index (R n)) :
+    SingleEntryLaw E p (direction (R n) i) .free 3:=by
+  intro T sub ord
+  let b:=direction (R n) i;let keep:=keepForced b;let U:=(sides p keep keep T).1;let m:=model E
+  have roots s (hs : s∈T) : s.root=p:=((single_original p b T sub).2 s hs).1
+  have left:=(side_keys p p keep keep T (fun s hs=>Or.inl (roots s hs))).1
+  have cols:=(one_side_slots p keep T roots).1
+  obtain ⟨pi,comp⟩:=single_table_entries E law window dim p pg i T ord sub
+  let k : Slots p p U ∅:=⟨key p i,pi⟩
+  let v : Option (carrier n p p U k.val)×Option (carrier n p p U k.val):=(none,none)
+  have extend (F : Table n p p U ∅) : extendsRecord (frozenTemplate k v) F:=by
+    intro j;by_cases same:j=k
+    · subst j;simp [frozenTemplate,v,retainsOption]
+    · simp [frozenTemplate,v,retainsOption,same]
+  have bound:=comp v (by simp [v,points]) (by simp [v,points]) Finset.univ (fun F _=>extend F)
+  change selectionCount _ _*((|tableSample E p U b T Finset.univ-(∑F : Table n p p U ∅,tableLaw E F*rawSingle E F b T)|:ℚ):ℝ)≤_ at bound
+  rw [pure_free_reference E p pg U b T left sub cols,←free_sample E p U b (List.get_mem ..)] at bound
+  exact bound
+
+theorem record_entry_law {c n} (E : Construction c n) (law : PatternLaw E) (window : MomentPaperWindow E)
+    (dim : 68+4*truncationOrder n≤R n) (base p : Site) (pg : p∈grid n) (i : Index (R n))
+    (on : aligned (direction (R n) i) base p=true) (F : LineRecords.Record Site)
+    (valid : distinctRecord F) (support : supportedRecord ((grid n).filter (fun z=>aligned (direction (R n) i) base z=true)) F)
+    (away : p∉frozenMarks F) : SingleEntryLaw E p (direction (R n) i) (.record base F) 3:=by
+  intro T sub ord
+  let b:=direction (R n) i;let keep:=keepForced b;let U:=(sides p keep keep T).1
+  have roots s (hs : s∈T) : s.root=p:=((single_original p b T sub).2 s hs).1
+  have left:=(side_keys p p keep keep T (fun s hs=>Or.inl (roots s hs))).1
+  have cols:=(one_side_slots p keep T roots).1
+  obtain ⟨pi,comp⟩:=single_table_entries E law window dim p pg i T ord sub
+  let k : Slots p p U ∅:=⟨key p i,pi⟩
+  obtain ⟨v,eq,dis,_⟩:=encode_record i pi base on F support valid
+  let Y:=Finset.univ.filter (fun G : Table n p p U ∅=>G k=v)
+  have apart (x : GridPoint) (hx : x∈points v.1++points v.2) : p≠loc x:=by
+    intro hit;apply away;rw [hit,←eq];exact (paper_members v x).mp hx
+  have bound:=comp v (feasible_marks v dis) apart Y (fun G hg=>extends_frozen k v G (Finset.mem_filter.mp hg).2)
+  have incl : i∈U:=left _ (index_mem i keep (by simp [keep,b,keepForced]))
+  have ref:=pure_frozen_reference E p pg U i incl pi v base ((intercept_iff ..).mp ((intercept_iff ..).mpr on).symm) T sub left cols
+  change selectionCount _ _*((|tableSample E p U b T Y-(∑G∈Y,tableLaw E G*rawSingle E G b T)|:ℚ):ℝ)≤_ at bound
+  have id:=record_sample E p base U i pi on v F eq support T
+  change _=tableSample E p U b T Y at id
+  rw [←id,ref,eq] at bound
+  exact bound
+
+end
+end NoFourCircle.ThirdLayer.MergedRootLines
